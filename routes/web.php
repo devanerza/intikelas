@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AcademicPeriodController;
+use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,6 +13,13 @@ Route::get('/', function () {
 
 Route::middleware('auth')->group(function () {
     Route::view('/user/password', 'auth.password')->name('password.change');
+
+    Route::get('/kelas', [ClassController::class, 'index'])->name('classes.index');
+    Route::get('/kelas/baru', [ClassController::class, 'create'])->name('classes.create');
+    Route::post('/kelas', [ClassController::class, 'store'])->name('classes.store');
+    Route::get('/kelas/{class}/edit', [ClassController::class, 'edit'])->name('classes.edit');
+    Route::put('/kelas/{class}', [ClassController::class, 'update'])->name('classes.update');
+    Route::delete('/kelas/{class}', [ClassController::class, 'destroy'])->name('classes.destroy');
 
     Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
     Route::get('/pengguna/baru', [UserController::class, 'create'])->name('users.create');
@@ -33,4 +42,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/periode/{period}', [AcademicPeriodController::class, 'update'])->name('periods.update');
     Route::post('/periode/{period}/aktifkan', [AcademicPeriodController::class, 'activate'])->name('periods.activate');
     Route::delete('/periode/{period}', [AcademicPeriodController::class, 'destroy'])->name('periods.destroy');
+
+    Route::get('/dosen/kelas/{class}', function (\App\Models\CourseClass $class) {
+        Gate::authorize('view', $class);
+        return view('class.show', ['class' => $class]);
+    })->name('dosen.classes.show');
 });

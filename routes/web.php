@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\AcademicPeriodController;
+use App\Http\Controllers\CourseController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -16,4 +18,19 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengguna/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
     Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update');
     Route::post('/pengguna/{user}/nonaktif', [UserController::class, 'deactivate'])->name('users.deactivate');
+
+    Route::get('/mata-kuliah', [CourseController::class, 'index'])->name('courses.index');
+    Route::get('/mata-kuliah/baru', [CourseController::class, 'create'])->name('courses.create');
+    Route::post('/mata-kuliah', [CourseController::class, 'store'])->name('courses.store');
+    Route::get('/mata-kuliah/{course}/edit', [CourseController::class, 'edit'])->name('courses.edit');
+    Route::put('/mata-kuliah/{course}', [CourseController::class, 'update'])->name('courses.update');
+    Route::delete('/mata-kuliah/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
+
+    Route::get('/periode', [AcademicPeriodController::class, 'index'])->name('periods.index');
+    Route::get('/periode/baru', [AcademicPeriodController::class, 'create'])->name('periods.create');
+    Route::post('/periode', [AcademicPeriodController::class, 'store'])->name('periods.store');
+    Route::get('/periode/{period}/edit', [AcademicPeriodController::class, 'edit'])->name('periods.edit');
+    Route::put('/periode/{period}', [AcademicPeriodController::class, 'update'])->name('periods.update');
+    Route::post('/periode/{period}/aktifkan', [AcademicPeriodController::class, 'activate'])->name('periods.activate');
+    Route::delete('/periode/{period}', [AcademicPeriodController::class, 'destroy'])->name('periods.destroy');
 });

@@ -4,6 +4,7 @@ use App\Http\Controllers\AcademicPeriodController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -54,4 +55,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/presensi/{session}/tutup', [AttendanceController::class, 'close'])->name('attendance.close');
     Route::post('/presensi/{session}/hadir', [AttendanceController::class, 'checkin'])->name('attendance.checkin');
     Route::get('/presensi/rekap', [AttendanceController::class, 'recap'])->name('attendance.recap');
+
+    Route::get('/kelas/{class}/materi', [MaterialController::class, 'index'])->name('materials.index');
+    Route::get('/kelas/{class}/materi/baru', [MaterialController::class, 'create'])->name('materials.create');
+    Route::post('/kelas/{class}/materi', [MaterialController::class, 'store'])->name('materials.store');
+    Route::get('/materi/{material}/edit', [MaterialController::class, 'edit'])->name('materials.edit');
+    Route::put('/materi/{material}', [MaterialController::class, 'update'])->name('materials.update');
+    Route::delete('/materi/{material}', [MaterialController::class, 'destroy'])->name('materials.destroy');
+    Route::get('/materi/{material}/unduh', [MaterialController::class, 'download'])->name('materials.download');
 });

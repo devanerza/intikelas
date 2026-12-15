@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AcademicPeriodController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\UserController;
@@ -47,4 +48,9 @@ Route::middleware('auth')->group(function () {
         Gate::authorize('view', $class);
         return view('class.show', ['class' => $class]);
     })->name('dosen.classes.show');
+
+    Route::get('/kelas/{class}/presensi', [AttendanceController::class, 'index'])->name('attendance.index');
+    Route::post('/kelas/{class}/presensi', [AttendanceController::class, 'store'])->name('attendance.store');
+    Route::post('/presensi/{session}/tutup', [AttendanceController::class, 'close'])->name('attendance.close');
+    Route::post('/presensi/{session}/hadir', [AttendanceController::class, 'checkin'])->name('attendance.checkin');
 });

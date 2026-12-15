@@ -53,4 +53,5 @@ Route::middleware('auth')->group(function () {
     Route::post('/kelas/{class}/presensi', [AttendanceController::class, 'store'])->name('attendance.store');
     Route::post('/presensi/{session}/tutup', [AttendanceController::class, 'close'])->name('attendance.close');
     Route::post('/presensi/{session}/hadir', [AttendanceController::class, 'checkin'])->name('attendance.checkin');
+    Route::get('/presensi/rekap', [AttendanceController::class, 'recap'])->name('attendance.recap');
 });

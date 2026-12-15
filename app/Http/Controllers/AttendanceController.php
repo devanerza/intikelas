@@ -73,4 +73,21 @@ class AttendanceController extends Controller
         return redirect()->route('attendance.index', $session->course_class_id)
             ->with('status', 'Kehadiran tercatat.');
     }
+
+    public function recap(Request $request)
+    {
+        $user = $request->user();
+
+        $query = $user->can('classes.manage')
+            ? CourseClass::query()
+            : ($user->can('attendance.manage')
+                ? CourseClass::where('lecturer_id', $user->id)
+                : $user->classes());
+
+        $classes = $query->withCount('students')
+            ->with('course', 'attendanceSessions.records')
+            ->get();
+
+        return view('attendance.recap', ['classes' => $classes]);
+    }
 }

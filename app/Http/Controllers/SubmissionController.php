@@ -57,6 +57,42 @@ class SubmissionController extends Controller
         return redirect()->route('submissions.show', $assignment)->with('status', 'Jawaban tersimpan.');
     }
 
+    public function grade(Request $request, Submission $submission)
+    {
+        Gate::authorize('grade', $submission);
+
+        $data = $request->validate([
+            'score' => ['required', 'numeric', 'min:0', 'max:100'],
+        ]);
+
+        $submission->update([
+            'score' => $data['score'],
+            'graded_at' => now(),
+        ]);
+
+        return back()->with('status', 'Nilai tersimpan.');
+    }
+
+    public function publish(Assignment $assignment)
+    {
+        Gate::authorize('publish', $assignment);
+
+        $assignment->update(['grades_published_at' => now()]);
+
+        return back()->with('status', 'Nilai dipublikasikan.');
+    }
+
+    public function results(Assignment $assignment)
+    {
+        Gate::authorize('viewAll', [Submission::class, $assignment]);
+
+        return view('submissions.results', [
+            'assignment' => $assignment,
+            'class' => $assignment->courseClass,
+            'submissions' => $assignment->submissions()->with('student')->get(),
+        ]);
+    }
+
     public function download(Submission $submission)
     {
         Gate::authorize('download', $submission);

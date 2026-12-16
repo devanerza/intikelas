@@ -75,5 +75,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/tugas/{assignment}/jawaban', [SubmissionController::class, 'show'])->name('submissions.show');
     Route::post('/tugas/{assignment}/jawaban', [SubmissionController::class, 'store'])->name('submissions.store');
+    Route::get('/tugas/{assignment}/nilai', [SubmissionController::class, 'results'])->name('submissions.results');
+    Route::post('/tugas/{assignment}/publikasi', [SubmissionController::class, 'publish'])->name('submissions.publish');
+    Route::put('/jawaban/{submission}/nilai', [SubmissionController::class, 'grade'])->name('submissions.grade');
     Route::get('/jawaban/{submission}/unduh', [SubmissionController::class, 'download'])->name('submissions.download');
 });

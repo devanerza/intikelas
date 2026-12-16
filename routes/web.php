@@ -6,6 +6,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\MaterialController;
+use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -71,4 +72,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/tugas/{assignment}/edit', [AssignmentController::class, 'edit'])->name('assignments.edit');
     Route::put('/tugas/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
     Route::delete('/tugas/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
+
+    Route::get('/tugas/{assignment}/jawaban', [SubmissionController::class, 'show'])->name('submissions.show');
+    Route::post('/tugas/{assignment}/jawaban', [SubmissionController::class, 'store'])->name('submissions.store');
+    Route::get('/jawaban/{submission}/unduh', [SubmissionController::class, 'download'])->name('submissions.download');
 });

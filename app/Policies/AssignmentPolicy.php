@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\Assignment;
+use App\Models\CourseClass;
+use App\Models\User;
+
+class AssignmentPolicy
+{
+    public function viewAny(User $user): bool
+    {
+        return true;
+    }
+
+    public function view(User $user, Assignment $assignment): bool
+    {
+        return true;
+    }
+
+    public function create(User $user, CourseClass $courseClass): bool
+    {
+        return $user->can('assignments.manage');
+    }
+
+    public function update(User $user, Assignment $assignment): bool
+    {
+        return $user->can('assignments.manage');
+    }
+
+    public function delete(User $user, Assignment $assignment): bool
+    {
+        return $user->can('assignments.manage');
+    }
+}

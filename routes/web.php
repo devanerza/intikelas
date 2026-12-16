@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AcademicPeriodController;
+use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
@@ -63,4 +64,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/materi/{material}', [MaterialController::class, 'update'])->name('materials.update');
     Route::delete('/materi/{material}', [MaterialController::class, 'destroy'])->name('materials.destroy');
     Route::get('/materi/{material}/unduh', [MaterialController::class, 'download'])->name('materials.download');
+
+    Route::get('/kelas/{class}/tugas', [AssignmentController::class, 'index'])->name('assignments.index');
+    Route::get('/kelas/{class}/tugas/baru', [AssignmentController::class, 'create'])->name('assignments.create');
+    Route::post('/kelas/{class}/tugas', [AssignmentController::class, 'store'])->name('assignments.store');
+    Route::get('/tugas/{assignment}/edit', [AssignmentController::class, 'edit'])->name('assignments.edit');
+    Route::put('/tugas/{assignment}', [AssignmentController::class, 'update'])->name('assignments.update');
+    Route::delete('/tugas/{assignment}', [AssignmentController::class, 'destroy'])->name('assignments.destroy');
 });

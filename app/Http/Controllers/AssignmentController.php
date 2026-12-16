@@ -64,6 +64,14 @@ class AssignmentController extends Controller
 
         $data = $this->validateAssignment($request);
 
+        if ($assignment->isLocked() && $data['type'] !== $assignment->type) {
+            return back()->withErrors(['type' => 'Jenis tugas terkunci setelah ada submission.'])->withInput();
+        }
+
+        if ($assignment->isPublished() && ! \Illuminate\Support\Carbon::parse($data['due_at'])->equalTo($assignment->due_at)) {
+            return back()->withErrors(['due_at' => 'Deadline tidak bisa diubah setelah nilai dipublikasikan.'])->withInput();
+        }
+
         $assignment->update([
             'title' => $data['title'],
             'instructions' => $data['instructions'] ?? null,
@@ -71,7 +79,7 @@ class AssignmentController extends Controller
             'due_at' => $data['due_at'],
         ]);
 
-        if ($assignment->type === 'essay') {
+        if (! $assignment->isLocked() && $assignment->type === 'essay') {
             $questions = $this->validateQuestions($request, 'essay');
             $assignment->questions()->delete();
             foreach ($questions as $question) {

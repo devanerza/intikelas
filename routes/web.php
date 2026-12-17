@@ -3,6 +3,7 @@
 use App\Http\Controllers\AcademicPeriodController;
 use App\Http\Controllers\AssignmentController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\MaterialController;
@@ -46,6 +47,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/periode/{period}', [AcademicPeriodController::class, 'update'])->name('periods.update');
     Route::post('/periode/{period}/aktifkan', [AcademicPeriodController::class, 'activate'])->name('periods.activate');
     Route::delete('/periode/{period}', [AcademicPeriodController::class, 'destroy'])->name('periods.destroy');
+
+    Route::get('/kalender', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::get('/kalender/baru', [CalendarController::class, 'create'])->name('calendar.create');
+    Route::post('/kalender', [CalendarController::class, 'store'])->name('calendar.store');
+    Route::get('/kalender/{event}/edit', [CalendarController::class, 'edit'])->name('calendar.edit');
+    Route::put('/kalender/{event}', [CalendarController::class, 'update'])->name('calendar.update');
+    Route::delete('/kalender/{event}', [CalendarController::class, 'destroy'])->name('calendar.destroy');
 
     Route::get('/dosen/kelas/{class}', function (\App\Models\CourseClass $class) {
         Gate::authorize('view', $class);

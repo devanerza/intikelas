@@ -54,7 +54,9 @@ class ClassController extends Controller
             return back()->withErrors(['students' => 'Peserta harus mahasiswa aktif.'])->withInput();
         }
 
-        DB::transaction(function () use ($data, $studentIds) {
+        $students = User::whereIn('id', $studentIds)->get()->keyBy('id');
+
+        DB::transaction(function () use ($data, $studentIds, $students) {
             $class = CourseClass::create([
                 'course_id' => $data['course_id'],
                 'academic_period_id' => $data['academic_period_id'],
@@ -63,7 +65,7 @@ class ClassController extends Controller
             ]);
 
             foreach ($studentIds as $studentId) {
-                $class->students()->attach($studentId, ['enrolled_at' => now()]);
+                $class->students()->attach($studentId, $this->enrollmentSnapshot($data, $students->get($studentId)));
             }
         });
 
@@ -99,7 +101,9 @@ class ClassController extends Controller
             return back()->withErrors(['students' => 'Peserta harus mahasiswa aktif.'])->withInput();
         }
 
-        DB::transaction(function () use ($class, $data, $studentIds) {
+        $students = User::whereIn('id', $studentIds)->get()->keyBy('id');
+
+        DB::transaction(function () use ($class, $data, $studentIds, $students) {
             $class->update([
                 'course_id' => $data['course_id'],
                 'academic_period_id' => $data['academic_period_id'],
@@ -124,7 +128,7 @@ class ClassController extends Controller
 
             $knownIds = $pivots->pluck('student_id')->all();
             foreach (array_diff($studentIds, $knownIds) as $studentId) {
-                $class->students()->attach($studentId, ['enrolled_at' => now()]);
+                $class->students()->attach($studentId, $this->enrollmentSnapshot($data, $students->get($studentId)));
             }
         });
 
@@ -138,5 +142,16 @@ class ClassController extends Controller
         $class->delete();
 
         return redirect()->route('classes.index')->with('status', 'Kelas dihapus.');
+    }
+
+    private function enrollmentSnapshot(array $data, User $student): array
+    {
+        return [
+            'enrolled_at' => now(),
+            'semester' => $student->semester,
+            'course_id' => $data['course_id'],
+            'academic_period_id' => $data['academic_period_id'],
+            'lecturer_id' => $data['lecturer_id'],
+        ];
     }
 }

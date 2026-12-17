@@ -7,6 +7,7 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\UserController;
@@ -20,7 +21,6 @@ Route::get('/', function () {
 Route::middleware('auth')->group(function () {
     Route::view('/user/password', 'auth.password')->name('password.change');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-
     Route::get('/kelas', [ClassController::class, 'index'])->name('classes.index');
     Route::get('/kelas/baru', [ClassController::class, 'create'])->name('classes.create');
     Route::post('/kelas', [ClassController::class, 'store'])->name('classes.store');
@@ -31,16 +31,15 @@ Route::middleware('auth')->group(function () {
     Route::get('/pengguna', [UserController::class, 'index'])->name('users.index');
     Route::get('/pengguna/baru', [UserController::class, 'create'])->name('users.create');
     Route::post('/pengguna', [UserController::class, 'store'])->name('users.store');
-    Route::get('/pengguna/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-    Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::post('/pengguna/{user}/nonaktif', [UserController::class, 'deactivate'])->name('users.deactivate');
-
     Route::get('/mata-kuliah', [CourseController::class, 'index'])->name('courses.index');
     Route::get('/mata-kuliah/baru', [CourseController::class, 'create'])->name('courses.create');
     Route::post('/mata-kuliah', [CourseController::class, 'store'])->name('courses.store');
     Route::get('/mata-kuliah/{course}/edit', [CourseController::class, 'edit'])->name('courses.edit');
     Route::put('/mata-kuliah/{course}', [CourseController::class, 'update'])->name('courses.update');
     Route::delete('/mata-kuliah/{course}', [CourseController::class, 'destroy'])->name('courses.destroy');
+    Route::get('/pengguna/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
+    Route::put('/pengguna/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::post('/pengguna/{user}/nonaktif', [UserController::class, 'deactivate'])->name('users.deactivate');
 
     Route::get('/periode', [AcademicPeriodController::class, 'index'])->name('periods.index');
     Route::get('/periode/baru', [AcademicPeriodController::class, 'create'])->name('periods.create');
@@ -67,6 +66,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/presensi/{session}/tutup', [AttendanceController::class, 'close'])->name('attendance.close');
     Route::post('/presensi/{session}/hadir', [AttendanceController::class, 'checkin'])->name('attendance.checkin');
     Route::get('/presensi/rekap', [AttendanceController::class, 'recap'])->name('attendance.recap');
+    Route::get('/riwayat', [HistoryController::class, 'index'])->name('history.index');
 
     Route::get('/kelas/{class}/materi', [MaterialController::class, 'index'])->name('materials.index');
     Route::get('/kelas/{class}/materi/baru', [MaterialController::class, 'create'])->name('materials.create');

@@ -6,6 +6,7 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\SubmissionController;
 use App\Http\Controllers\UserController;
@@ -18,6 +19,7 @@ Route::get('/', function () {
 
 Route::middleware('auth')->group(function () {
     Route::view('/user/password', 'auth.password')->name('password.change');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::get('/kelas', [ClassController::class, 'index'])->name('classes.index');
     Route::get('/kelas/baru', [ClassController::class, 'create'])->name('classes.create');

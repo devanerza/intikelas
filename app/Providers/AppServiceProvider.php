@@ -4,7 +4,6 @@ namespace App\Providers;
 
 use App\Models\AcademicPeriod;
 use App\Models\CourseClass;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -23,8 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Gate::before(fn ($user) => $user->hasRole('admin') ? true : null);
-
         View::composer(['layouts._sidebar', 'layouts._mobile-header'], function ($view) {
             $user = auth()->user();
 

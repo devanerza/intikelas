@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Storage;
 
 class MaterialController extends Controller
 {
+    private const ALLOWED = 'pdf,docx,pptx,xlsx,jpg,jpeg,png,zip';
+
     public function index(CourseClass $class)
     {
         Gate::authorize('view', $class);
@@ -34,7 +36,10 @@ class MaterialController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
-            'file' => ['required', 'file'],
+            'file' => ['required', 'file', 'mimes:'.self::ALLOWED, 'max:5120'],
+        ], [
+            'file.max' => 'File tidak boleh lebih dari 5 MB.',
+            'file.mimes' => 'Format file tidak didukung. Gunakan PDF, DOCX, PPTX, XLSX, JPG, PNG, atau ZIP.',
         ]);
 
         $file = $request->file('file');
@@ -93,6 +98,8 @@ class MaterialController extends Controller
 
     public function download(Material $material)
     {
+        Gate::authorize('download', $material);
+
         if (! Storage::disk('local')->exists($material->file_path)) {
             abort(404, 'File materi tidak ditemukan.');
         }

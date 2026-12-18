@@ -37,6 +37,15 @@ class MaterialPolicy
 
     public function download(User $user, Material $material): bool
     {
-        return $user->can('materials.view') || $user->can('materials.manage');
+        if ($user->can('classes.manage')) {
+            return true;
+        }
+
+        if ($user->can('materials.manage')) {
+            return $material->courseClass->lecturer_id === $user->id;
+        }
+
+        return $user->can('materials.view')
+            && $material->courseClass->students()->whereKey($user->id)->exists();
     }
 }

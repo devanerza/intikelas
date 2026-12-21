@@ -1,58 +1,193 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# IntiKelas — LMS Perguruan Tinggi
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+IntiKelas adalah aplikasi web untuk mengelola perkuliahan secara terpusat: akun, periode akademik, mata kuliah, kelas dan peserta, presensi, materi, tugas dan nilai, kalender akademik, serta riwayat pengambilan kelas. Antarmuka memakai nama produk **SiaKuliah** dan bahasa Indonesia.
 
-## About Laravel
+Aplikasi dirancang untuk **satu institusi dengan satu database** (tanpa multi-tenant). PRD lengkap ada di [`PRD.md`](PRD.md), daftar pekerjaan di [`task.md`](task.md), dan acuan visual di folder [`UI-design/`](UI-design/).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur utama
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- **Autentikasi** — login/logout dengan email dan password, registrasi mandiri dan reset password via email dinonaktifkan, rate limit login 5 percobaan/menit, akun nonaktif ditolak, serta wajib ganti password sementara saat login pertama atau setelah direset Admin.
+- **Manajemen pengguna** — Admin membuat dan mengubah akun Dosen/Mahasiswa, mengatur NIM/NIDN dan semester Mahasiswa, menonaktifkan akun tanpa menghapusnya, mencari dan memfilter pengguna, serta mengunci perubahan role jika akun sudah memiliki data akademik.
+- **Periode akademik dan mata kuliah** — kelola tahun/term (`ganjil`/`genap`) dengan tepat satu periode aktif, serta data mata kuliah.
+- **Kelas dan peserta** — kelas paralel per mata kuliah/periode dengan satu dosen pengampu; peserta dapat masuk/keluar dan data historisnya tersimpan sebagai snapshot.
+- **Presensi** — Dosen membuka sesi, Mahasiswa menekan "Hadir" selama sesi Open, Dosen menutup sesi. Maksimal satu sesi Open per kelas, satu catatan kehadiran per mahasiswa per sesi, dan rekap tersedia sesuai role.
+- **Materi** — Dosen mengunggah, mengubah, dan menghapus materi; file disimpan di disk privat dengan validasi format dan ukuran maksimal 5 MB; unduhan melewati Policy.
+- **Tugas dan penilaian** — tugas esai (1–10 pertanyaan) atau unggah file, deadline ditegakkan di server, jawaban dapat diubah sampai deadline, nilai 0–100 diberikan Dosen setelah deadline, dan nilai baru terlihat Mahasiswa setelah dipublikasikan.
+- **Kalender akademik** — event akademik/perkuliahan/UTS/UAS/pengumuman dengan cakupan kelas; deadline tugas dan sesi presensi dibaca langsung dari tabel sumbernya; tampilan bulanan dan kegiatan hari ini.
+- **Dashboard per role** — ringkasan angka nyata sesuai role tanpa grafik.
+- **Riwayat pengambilan** — halaman riwayat kelas dengan filter, dibatasi sesuai role pengguna.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Peran dan hak akses
 
-## Learning Laravel
+Setiap akun memiliki tepat satu role, ditetapkan dengan `syncRoles()`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Role | Permission utama |
+|---|---|
+| `admin` | `users.manage`, `academics.manage`, `classes.manage`, `attendance.view`, `materials.view`, `events.manage` |
+| `dosen` | `attendance.manage`, `attendance.view`, `materials.manage`, `materials.view`, `assignments.manage`, `grades.manage`, `events.manage` |
+| `mahasiswa` | `attendance.checkin`, `attendance.view`, `materials.view`, `submissions.create`, `grades.view` |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Otorisasi memakai dua lapis: **Spatie Permission** untuk jenis aksi dan **Laravel Policy** untuk kepemilikan data. Admin tidak dapat menilai atau melihat nilai, dan aplikasi tidak memakai `Gate::before` untuk meloloskan Admin.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Tech stack
 
-## Agentic Development
+| Komponen | Pilihan |
+|---|---|
+| Bahasa | PHP 8.4 (kompatibel PHP `^8.3`) |
+| Framework | Laravel 13 |
+| Tampilan | Blade, Tailwind CSS v4, Vite |
+| Autentikasi | `laravel/fortify` |
+| Role dan permission | `spatie/laravel-permission` v8 |
+| Database | MySQL 8.0+ (`utf8mb4`) untuk aplikasi; SQLite in-memory untuk test |
+| Storage | Laravel Storage, disk `local` privat |
+| Testing | PHPUnit |
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Kebutuhan sistem
+
+- PHP 8.3+ (disarankan 8.4) dengan ekstensi `pdo_mysql`/`pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `zip`.
+- Composer dan Node.js/npm.
+- MySQL 8.0+ untuk menjalankan aplikasi, atau SQLite untuk pengembangan/testing lokal.
+- Konfigurasi PHP untuk upload file:
+  - `upload_max_filesize` minimal `6M`
+  - `post_max_size` minimal `8M`
+- Zona waktu aplikasi sudah diset `Asia/Jakarta` di `config/app.php`.
+
+## Instalasi
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Sesuaikan `.env` minimal:
 
-## Contributing
+```dotenv
+APP_NAME=IntiKelas
+APP_ENV=local
+APP_URL=http://localhost
+APP_LOCALE=id
+APP_FALLBACK_LOCALE=id
+APP_FAKER_LOCALE=id_ID
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=intikelas
+DB_USERNAME=root
+DB_PASSWORD=
 
-## Code of Conduct
+SESSION_DRIVER=database
+FILESYSTEM_DISK=local
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Siapkan database, lalu jalankan migrasi dan seeder:
 
-## Security Vulnerabilities
+```bash
+php artisan migrate --seed
+npm install
+npm run build
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Jalankan aplikasi:
 
-## License
+```bash
+php artisan serve
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Untuk pengembangan frontend, jalankan `npm run dev` di terminal terpisah.
+
+### Akun demo
+
+`DatabaseSeeder` menjalankan `RolePermissionSeeder`, lalu `TestDataSeeder` **hanya saat environment `local` atau `testing`**. Seeder demo tidak dijalankan di production.
+
+| Email | Password | Role | Keterangan |
+|---|---|---|---|
+| `admin@intikelas.test` | `password` | `admin` | Admin |
+| `dosen.a@intikelas.test` | `password` | `dosen` | Dosen kelas A |
+| `dosen.b@intikelas.test` | `password` | `dosen` | Dosen kelas B |
+| `mahasiswa@intikelas.test` | `password` | `mahasiswa` | Terdaftar di kelas A |
+| `nonaktif@intikelas.test` | `password` | `mahasiswa` | Akun nonaktif untuk uji penolakan login |
+
+Akun admin pertama untuk production dapat dibuat lewat seeder/perintah Artisan dengan role `admin`.
+
+## Testing
+
+Test memakai SQLite in-memory (lihat `phpunit.xml`), jadi tidak memerlukan MySQL:
+
+```bash
+php artisan test
+```
+
+Test fitur mencakup AC-01 sampai AC-14 di PRD, termasuk registrasi nonaktif, akun nonaktif, kepemilikan kelas, check-in ganda, sesi tertutup, sesi Open ganda, batas ukuran file, batas pertanyaan esai, deadline submission, publikasi nilai, Admin tidak dapat menilai, kalender, dashboard, dan riwayat.
+
+## Struktur proyek
+
+```text
+app/
+├── Actions/Fortify/          Aksi autentikasi Fortify
+├── Http/Controllers/         Controller per fitur
+├── Http/Middleware/          Cek akun aktif dan wajib ganti password
+├── Http/Requests/            Form Request validasi
+├── Models/                   Model Eloquent
+├── Policies/                 Otorisasi kepemilikan data
+└── Providers/                Service provider aplikasi dan Fortify
+
+database/
+├── migrations/               Skema database
+├── seeders/                  RolePermissionSeeder dan TestDataSeeder
+└── factories/                Factory pengujian
+
+resources/views/              Blade per fitur dan layout SiaKuliah
+routes/web.php                Daftar route aplikasi
+tests/Feature/                Test fitur per tahap
+UI-design/                    Mockup HTML dan design system SiaKuliah
+PRD.md                        Product Requirements Document
+task.md                       Daftar tugas pengembangan
+```
+
+## Alur utama
+
+1. **Persiapan periode (Admin):** buat periode akademik → buat mata kuliah → buat akun Dosen/Mahasiswa → buat kelas dan tugaskan Dosen → masukkan Mahasiswa.
+2. **Presensi:** Dosen membuka sesi → Mahasiswa menekan "Hadir" → Dosen menutup sesi → rekap tersedia.
+3. **Tugas:** Dosen membuat tugas → deadline tampil di kalender → Mahasiswa mengirim → deadline lewat → Dosen menilai → Dosen mempublikasikan → Mahasiswa melihat nilai.
+
+## Aturan keamanan dan integritas data
+
+- Check-in presensi berjalan dalam transaksi dengan `lockForUpdate()`; sesi yang sudah ditutup tidak bisa diisi dan hanya boleh ada satu sesi Open per kelas (dijaga juga oleh constraint database).
+- Deadline submission dicek di server, bukan hanya di UI; pertanyaan esai harus milik tugas yang sama.
+- File materi dan jawaban divalidasi format serta ukurannya (`pdf,docx,pptx,xlsx,jpg,jpeg,png,zip`, maks. 5 MB), disimpan di disk privat dengan nama acak, dan diunduh lewat controller yang menjalankan Policy.
+- Mengganti periode aktif dilakukan dalam satu transaksi.
+- Output Blade memakai escaping `{{ }}`, CSRF aktif, validasi melalui Form Request, dan otorisasi di setiap route.
+
+## Halaman utama
+
+| Area | Path | Keterangan |
+|---|---|---|
+| Umum | `/login`, `/logout` | Autentikasi Fortify |
+| Umum | `/user/password` | Ganti password |
+| Umum | `/dashboard` | Ringkasan sesuai role |
+| Umum | `/kalender` | Kalender akademik |
+| Admin | `/pengguna`, `/periode`, `/mata-kuliah`, `/kelas` | Pengelolaan data akademik |
+| Akademik | `/kelas/{class}/presensi`, `/presensi/rekap` | Presensi dan rekap |
+| Akademik | `/riwayat` | Riwayat pengambilan kelas |
+| Dosen/Mahasiswa | `/kelas/{class}/materi`, `/kelas/{class}/tugas` | Materi dan tugas |
+| Dosen | `/dosen/kelas/{class}` | Peserta kelas |
+
+Route lengkap ada di [`routes/web.php`](routes/web.php).
+
+## UI dan design system
+
+Tampilan mengikuti design system SiaKuliah di [`UI-design/siakuliah_lms_design_system.md`](UI-design/siakuliah_lms_design_system.md):
+
+- Palet terang `#F7F9FC` / `#FFFFFF` dengan aksen biru institusional `#1E4E8C` dan pastel untuk badge status saja.
+- Tipografi `Plus Jakarta Sans` untuk judul dan `Instrument Sans` untuk body/label; angka memakai `tabular-nums`.
+- Sidebar 256px di desktop yang berubah menjadi drawer di layar kecil.
+- Badge status selalu memakai teks eksplisit, bukan warna saja.
+- Ikon `Material Symbols Outlined`, target sentuh nyaman di ponsel, dan fokus keyboard yang terlihat.
+
+## Dokumen terkait
+
+- [`PRD.md`](PRD.md) — sumber kebenaran kebutuhan produk.
+- [`task.md`](task.md) — daftar tugas pengembangan per tahap M1–M5.
+- [`UI-design/`](UI-design/) — mockup HTML dan token desain SiaKuliah.
